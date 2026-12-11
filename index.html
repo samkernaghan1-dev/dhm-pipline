@@ -121,6 +121,20 @@
                 <span id="view-only-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
                     VIEW ACCESS ONLY
                 </span>
+                <div id="adviser-selector-wrap" class="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Pipeline:</span>
+                    <select id="adviser-selector" onchange="switchAdviser(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-amber-300 focus:outline-none cursor-pointer">
+                        <option value="sam" class="bg-navy-900 text-white">Sam</option>
+                    </select>
+                </div>
+                <button id="btn-manage-advisers" onclick="openManageAdvisersModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer" title="Add or remove advisers and assign passwords">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    Manage Advisers
+                </button>
+                <button id="btn-joint-reports" onclick="openJointReportsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 transition-colors cursor-pointer" title="Run combined reports for all advisers">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Joint Reports
+                </button>
                 <button onclick="openFeeCalculatorModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                     Fee Calculator
@@ -310,6 +324,9 @@
                 <button id="tab-btn-referral" onclick="switchTab('referral')" class="px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-navy-900 transition-all cursor-pointer">
                     Referral Attribution
                 </button>
+                <button id="tab-btn-analytics" onclick="switchTab('analytics')" class="px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-navy-900 transition-all cursor-pointer">
+                    Conversion &amp; Funnel
+                </button>
                 <button id="tab-btn-rem" onclick="switchTab('rem')" class="px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-navy-900 transition-all cursor-pointer">
                     REM &amp; Bonus
                 </button>
@@ -330,6 +347,7 @@
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
                             <th onclick="toggleSort('client')" class="py-3.5 px-4 sticky left-0 bg-slate-50 z-10 border-r border-slate-200 cursor-pointer hover:text-navy-900">Client / Household <span id="sort-client"></span></th>
+                            <th id="th-adviser-col" class="py-3.5 px-3 hidden">Adviser</th>
                             <th class="py-3.5 px-3">Type</th>
                             <th class="py-3.5 px-3">DHM</th>
                             <th onclick="toggleSort('source')" class="py-3.5 px-3 cursor-pointer hover:text-navy-900">Referral Source <span id="sort-source"></span></th>
@@ -414,6 +432,68 @@
                         <!-- Rows injected via JavaScript -->
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <!-- Conversion & Funnel Analytics View -->
+        <section id="view-analytics" class="hidden space-y-6">
+            <!-- Top Conversion KPIs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Overall Win Rate</span>
+                    <div id="ana-win-rate" class="text-2xl font-bold text-emerald-700 mt-2">0%</div>
+                    <p id="ana-win-rate-sub" class="text-xs text-slate-500 mt-1">0 Won / 0 Closed</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg. Days to Close</span>
+                    <div id="ana-avg-days" class="text-2xl font-bold text-navy-900 mt-2">0d</div>
+                    <p class="text-xs text-slate-500 mt-1">From referral date to Won</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg. Won Ongoing Fee</span>
+                    <div id="ana-avg-fee" class="text-2xl font-bold text-blue-700 mt-2">$0</div>
+                    <p class="text-xs text-slate-500 mt-1">Per Stage 7 client</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg. Active Deal Size</span>
+                    <div id="ana-avg-active" class="text-2xl font-bold text-amber-600 mt-2">$0</div>
+                    <p class="text-xs text-slate-500 mt-1">Stages 1–6 ongoing</p>
+                </div>
+            </div>
+
+            <!-- Visual Pipeline Funnel -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-navy-900">Visual Pipeline Funnel (Stages 1–7)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Deal count and ongoing annual revenue at each stage.</p>
+                </div>
+                <div id="ana-funnel-bars" class="space-y-3">
+                    <!-- Funnel bars injected via JS -->
+                </div>
+            </div>
+
+            <!-- Conversion & Speed by Referrer -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200">
+                    <h2 class="text-base font-bold text-navy-900">Conversion &amp; Speed by Referrer</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Win rate, average days to close, and won revenue per referrer.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-6">Referrer / Partner</th>
+                                <th class="py-3.5 px-4 text-right">Total Leads</th>
+                                <th class="py-3.5 px-4 text-right">Won</th>
+                                <th class="py-3.5 px-4 text-right">Lost</th>
+                                <th class="py-3.5 px-4 text-right">Win Rate</th>
+                                <th class="py-3.5 px-4 text-right">Avg. Days to Close</th>
+                                <th class="py-3.5 px-6 text-right">Won Ongoing ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ana-referrer-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -1339,6 +1419,49 @@
         </div>
     </div>
 
+    <!-- Manage Advisers Modal (Master Only) -->
+    <div id="manage-advisers-modal" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg my-8 overflow-hidden">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold">Manage Advisers</h3>
+                    <p class="text-xs text-slate-400">Add or remove advisers and assign their login passwords</p>
+                </div>
+                <button type="button" onclick="closeManageAdvisersModal()" class="text-slate-400 hover:text-white transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <form onsubmit="addAdviser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Adviser Name *</label>
+                        <input type="text" id="new-adviser-name" required placeholder="e.g., Alex" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                        <input type="text" id="new-adviser-password" required placeholder="e.g., ALEX2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none bg-white">
+                    </div>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-navy-950 shadow-sm transition-colors cursor-pointer">
+                        + Add Adviser
+                    </button>
+                </form>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                <th class="py-2.5 px-4">Adviser</th>
+                                <th class="py-2.5 px-4">Password</th>
+                                <th class="py-2.5 px-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="advisers-list-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium border border-slate-700">
         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -2073,6 +2196,12 @@
 
         let prospects = [];
         let lostClients = [];
+        let currentAdviser = 'sam';
+        let isMaster = false;
+        let advisers = [{ id: 'sam', name: 'Sam', password: 'DHM2026', isMaster: true }];
+        const ADVISERS_STORAGE_KEY = 'dhm_advisers_v1';
+        let unsubProspects = null;
+        let unsubLostClients = null;
         let remSettings = { baseSalary: 155000, targetPct: 70, superRate: 12 };
         let accountantEmails = {};
         let currentTab = 'pipeline';
@@ -2089,15 +2218,39 @@
             document.getElementById('btn-reset-sample')?.classList.add('hidden');
             document.getElementById('btn-add-lost-client')?.classList.add('hidden');
             document.getElementById('btn-load-backup')?.classList.add('hidden');
+            document.getElementById('btn-manage-advisers')?.classList.add('hidden');
+        }
+
+        function applyMasterUI() {
+            const selWrap = document.getElementById('adviser-selector-wrap');
+            const manageBtn = document.getElementById('btn-manage-advisers');
+            const jointBtn = document.getElementById('btn-joint-reports');
+            if (isMaster && !isViewOnly) {
+                selWrap?.classList.remove('hidden');
+                manageBtn?.classList.remove('hidden');
+                jointBtn?.classList.remove('hidden');
+            } else {
+                selWrap?.classList.add('hidden');
+                manageBtn?.classList.add('hidden');
+                if (!isViewOnly) jointBtn?.classList.add('hidden');
+            }
         }
 
         function unlockApp(event) {
             if (event) event.preventDefault();
             const input = document.getElementById('lock-password-input');
             const errorMsg = document.getElementById('lock-error-msg');
-            if (input && input.value === 'DHM2026') {
+            const entered = input ? input.value.trim() : '';
+            const matched = advisers.find(a => a.password === entered);
+
+            if (matched) {
+                isMaster = Boolean(matched.isMaster);
                 document.getElementById('password-lock-screen')?.classList.add('hidden');
                 if (errorMsg) errorMsg.classList.add('hidden');
+                applyMasterUI();
+                if (!isMaster && currentAdviser !== matched.id) {
+                    switchAdviser(matched.id);
+                }
             } else {
                 if (errorMsg) errorMsg.classList.remove('hidden');
                 if (input) input.focus();
@@ -2106,8 +2259,10 @@
 
         function enterViewOnlyMode() {
             isViewOnly = true;
+            isMaster = false;
             document.getElementById('password-lock-screen')?.classList.add('hidden');
             applyViewOnlyUI();
+            applyMasterUI();
             renderAll();
         }
 
@@ -2119,6 +2274,7 @@
             loadLastSaved();
             loadRemSettings();
             loadAccountantEmails();
+            loadAdvisers();
             populateStageDropdowns();
 
             if (auth && db) {
@@ -2130,6 +2286,7 @@
                         const cred = await signInAnonymously(auth);
                         currentUser = cred.user;
                     }
+                    subscribeToAdvisers();
                     subscribeToProspects();
                     subscribeToLostClients();
                 } catch (err) {
@@ -2165,14 +2322,176 @@
             }
         }
 
+        function getProspectsColName(advId = currentAdviser) {
+            return advId === 'sam' ? 'prospects' : `prospects_${advId}`;
+        }
+
+        function getLostClientsColName(advId = currentAdviser) {
+            return advId === 'sam' ? 'lostClients' : `lostClients_${advId}`;
+        }
+
+        async function loadJointData() {
+            const combinedProspects = [];
+            const combinedLost = [];
+            for (const adv of advisers) {
+                let pList = [];
+                let lList = [];
+                if (auth && db && currentUser) {
+                    try {
+                        const pSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', getProspectsColName(adv.id)));
+                        pList = pSnap.docs.map(d => d.data());
+                        const lSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', getLostClientsColName(adv.id)));
+                        lList = lSnap.docs.map(d => d.data());
+                    } catch (e) {
+                        console.error('Error loading joint data for', adv.name, e);
+                    }
+                } else {
+                    try {
+                        const pKey = adv.id === 'sam' ? STORAGE_KEY : `${STORAGE_KEY}_${adv.id}`;
+                        const lKey = adv.id === 'sam' ? LOST_STORAGE_KEY : `${LOST_STORAGE_KEY}_${adv.id}`;
+                        pList = JSON.parse(localStorage.getItem(pKey) || '[]');
+                        lList = JSON.parse(localStorage.getItem(lKey) || '[]');
+                    } catch (e) {}
+                }
+                pList.forEach(p => combinedProspects.push({ ...p, _adviserId: adv.id, _adviserName: adv.name }));
+                lList.forEach(l => combinedLost.push({ ...l, _adviserId: adv.id, _adviserName: adv.name }));
+            }
+            prospects = combinedProspects;
+            lostClients = combinedLost;
+            renderAll();
+        }
+
+        function switchAdviser(adviserId) {
+            currentAdviser = adviserId || 'sam';
+            const sel = document.getElementById('adviser-selector');
+            if (sel) sel.value = currentAdviser;
+            if (unsubProspects) { unsubProspects(); unsubProspects = null; }
+            if (unsubLostClients) { unsubLostClients(); unsubLostClients = null; }
+
+            if (currentAdviser === 'joint') {
+                loadJointData();
+                showToast('Switched to All Advisers (Joint)');
+                return;
+            }
+
+            if (auth && db && currentUser) {
+                subscribeToProspects();
+                subscribeToLostClients();
+            } else {
+                loadLocalFallback();
+                renderAll();
+            }
+            const adv = advisers.find(a => a.id === currentAdviser);
+            showToast(`Switched to ${adv ? adv.name : currentAdviser}`);
+        }
+
+        function loadAdvisers() {
+            try {
+                const saved = localStorage.getItem(ADVISERS_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) advisers = parsed;
+                }
+            } catch (e) {}
+            populateAdviserSelector();
+        }
+
+        async function saveAdvisers() {
+            try {
+                localStorage.setItem(ADVISERS_STORAGE_KEY, JSON.stringify(advisers));
+            } catch (e) {}
+            if (currentUser && db) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'advisers'), { list: advisers });
+                } catch (e) {
+                    console.error('Error saving advisers:', e);
+                }
+            }
+            populateAdviserSelector();
+        }
+
+        function subscribeToAdvisers() {
+            if (!currentUser || !db) return;
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'advisers');
+            onSnapshot(docRef, (snap) => {
+                if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length > 0) {
+                    advisers = snap.data().list;
+                    try { localStorage.setItem(ADVISERS_STORAGE_KEY, JSON.stringify(advisers)); } catch (e) {}
+                    populateAdviserSelector();
+                    renderAdvisersList();
+                }
+            });
+        }
+
+        function populateAdviserSelector() {
+            const sel = document.getElementById('adviser-selector');
+            if (!sel) return;
+            sel.innerHTML = advisers.map(a =>
+                `<option value="${a.id}" class="bg-navy-900 text-white">${escapeHtml(a.name)}</option>`
+            ).join('') + `<option value="joint" class="bg-navy-900 text-amber-300 font-semibold">All Advisers (Joint)</option>`;
+            sel.value = currentAdviser;
+        }
+
+        function openManageAdvisersModal() {
+            if (!isMaster || isViewOnly) return;
+            renderAdvisersList();
+            document.getElementById('manage-advisers-modal')?.classList.remove('hidden');
+        }
+
+        function closeManageAdvisersModal() {
+            document.getElementById('manage-advisers-modal')?.classList.add('hidden');
+        }
+
+        function renderAdvisersList() {
+            const tbody = document.getElementById('advisers-list-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = advisers.map(a => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-4 font-semibold text-navy-900">${escapeHtml(a.name)} ${a.isMaster ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">Master</span>' : ''}</td>
+                    <td class="py-2.5 px-4 font-mono text-xs text-slate-600">${escapeHtml(a.password)}</td>
+                    <td class="py-2.5 px-4 text-right">
+                        ${a.isMaster ? '<span class="text-xs text-slate-400">Protected</span>' : `<button type="button" onclick="removeAdviser('${a.id}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">Remove</button>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addAdviser(event) {
+            event.preventDefault();
+            if (!isMaster || isViewOnly) return;
+            const nameInput = document.getElementById('new-adviser-name');
+            const passInput = document.getElementById('new-adviser-password');
+            const name = nameInput.value.trim();
+            const password = passInput.value.trim();
+            if (!name || !password) return;
+
+            const id = 'adv_' + name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now().toString().slice(-4);
+            advisers.push({ id, name, password, isMaster: false });
+            await saveAdvisers();
+            renderAdvisersList();
+            nameInput.value = '';
+            passInput.value = '';
+            showToast(`Added adviser: ${name}`);
+        }
+
+        async function removeAdviser(id) {
+            if (!isMaster || isViewOnly) return;
+            advisers = advisers.filter(a => a.id !== id || a.isMaster);
+            if (currentAdviser === id) switchAdviser('sam');
+            await saveAdvisers();
+            renderAdvisersList();
+            showToast('Adviser removed');
+        }
+
         function subscribeToProspects() {
             if (!currentUser || !db) return;
-            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'prospects');
-            onSnapshot(colRef, async (snapshot) => {
-                if (snapshot.empty && !isViewOnly) {
+            const colName = getProspectsColName();
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', colName);
+            unsubProspects = onSnapshot(colRef, async (snapshot) => {
+                if (snapshot.empty && !isViewOnly && currentAdviser === 'sam') {
                     const samples = getSampleData();
                     for (const item of samples) {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prospects', item.id), item);
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, item.id), item);
                     }
                     return;
                 }
@@ -2186,8 +2505,9 @@
 
         function subscribeToLostClients() {
             if (!currentUser || !db) return;
-            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'lostClients');
-            onSnapshot(colRef, (snapshot) => {
+            const colName = getLostClientsColName();
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', colName);
+            unsubLostClients = onSnapshot(colRef, (snapshot) => {
                 lostClients = snapshot.docs.map(d => d.data());
                 renderLostClientsTable();
                 renderKPIs();
@@ -2203,8 +2523,117 @@
             renderKanbanBoard();
             renderForecastTable();
             renderReferralTable();
+            renderAnalytics();
             renderRemAndBonus();
             renderLostClientsTable();
+        }
+
+        function renderAnalytics() {
+            const winRateEl = document.getElementById('ana-win-rate');
+            const winRateSubEl = document.getElementById('ana-win-rate-sub');
+            const avgDaysEl = document.getElementById('ana-avg-days');
+            const avgFeeEl = document.getElementById('ana-avg-fee');
+            const avgActiveEl = document.getElementById('ana-avg-active');
+            const funnelEl = document.getElementById('ana-funnel-bars');
+            const refTbody = document.getElementById('ana-referrer-tbody');
+            if (!winRateEl || !funnelEl || !refTbody) return;
+
+            const wonDeals = prospects.filter(p => p.stage === '7. Won - Onboarding');
+            const lostDeals = prospects.filter(p => p.stage === '8. Lost / On Hold');
+            const activeDeals = prospects.filter(p => getStageInfo(p.stage).active && p.clientType !== 'MQG');
+
+            const closedCount = wonDeals.length + lostDeals.length;
+            const winRate = closedCount > 0 ? Math.round((wonDeals.length / closedCount) * 100) : 0;
+
+            let totalDaysToClose = 0;
+            let daysCount = 0;
+            wonDeals.forEach(p => {
+                if (p.referralDate) {
+                    const start = new Date(p.referralDate + 'T00:00:00');
+                    const end = new Date((p.stageChangedAt || p.lastContact || daysAgoStr(0)) + 'T00:00:00');
+                    const diff = Math.max(0, Math.round((end - start) / (1000 * 60 * 60 * 24)));
+                    totalDaysToClose += diff;
+                    daysCount++;
+                }
+            });
+            const avgDays = daysCount > 0 ? Math.round(totalDaysToClose / daysCount) : 0;
+
+            const totalWonFee = wonDeals.reduce((s, p) => s + (Number(p.ongoing) || 0), 0);
+            const avgWonFee = wonDeals.length > 0 ? totalWonFee / wonDeals.length : 0;
+
+            const totalActiveFee = activeDeals.reduce((s, p) => s + (Number(p.ongoing) || 0), 0);
+            const avgActiveFee = activeDeals.length > 0 ? totalActiveFee / activeDeals.length : 0;
+
+            winRateEl.textContent = `${winRate}%`;
+            if (winRateSubEl) winRateSubEl.textContent = `${wonDeals.length} Won / ${closedCount} Closed`;
+            if (avgDaysEl) avgDaysEl.textContent = `${avgDays}d`;
+            if (avgFeeEl) avgFeeEl.textContent = formatCurrency(avgWonFee);
+            if (avgActiveEl) avgActiveEl.textContent = formatCurrency(avgActiveFee);
+
+            // Visual Pipeline Funnel (Stages 1 to 7)
+            const funnelStages = STAGES.filter(s => !s.mqg && s.name !== '8. Lost / On Hold');
+            const stageStats = funnelStages.map(s => {
+                const items = prospects.filter(p => p.stage === s.name);
+                const rev = items.reduce((sum, p) => sum + (Number(p.ongoing) || 0), 0);
+                return { name: s.name, count: items.length, rev };
+            });
+            const maxRev = Math.max(1, ...stageStats.map(s => s.rev));
+
+            funnelEl.innerHTML = stageStats.map(s => {
+                const widthPct = Math.max(4, Math.round((s.rev / maxRev) * 100));
+                const isWon = s.name.startsWith('7.');
+                const barColor = isWon ? 'bg-emerald-500' : 'bg-amber-500';
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-navy-900">${escapeHtml(s.name)}</span>
+                            <span class="text-slate-600"><strong class="text-navy-900">${s.count}</strong> deals &bull; <strong class="text-navy-900">${formatCurrency(s.rev)}</strong></span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                            <div class="${barColor} h-3 rounded-full transition-all duration-300" style="width: ${s.count === 0 ? 0 : widthPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Referrer Conversion & Speed Table
+            const byRef = {};
+            prospects.filter(p => p.clientType !== 'MQG').forEach(p => {
+                const ref = (p.referrer || '').trim() || 'Unassigned';
+                if (!byRef[ref]) byRef[ref] = { total: 0, won: 0, lost: 0, wonRev: 0, daysSum: 0, daysCnt: 0 };
+                byRef[ref].total++;
+                if (p.stage === '7. Won - Onboarding') {
+                    byRef[ref].won++;
+                    byRef[ref].wonRev += Number(p.ongoing) || 0;
+                    if (p.referralDate) {
+                        const start = new Date(p.referralDate + 'T00:00:00');
+                        const end = new Date((p.stageChangedAt || p.lastContact || daysAgoStr(0)) + 'T00:00:00');
+                        byRef[ref].daysSum += Math.max(0, Math.round((end - start) / (1000 * 60 * 60 * 24)));
+                        byRef[ref].daysCnt++;
+                    }
+                } else if (p.stage === '8. Lost / On Hold') {
+                    byRef[ref].lost++;
+                }
+            });
+
+            const sortedRefs = Object.keys(byRef).sort((a, b) => byRef[b].wonRev - byRef[a].wonRev);
+            refTbody.innerHTML = sortedRefs.map(r => {
+                const d = byRef[r];
+                const closed = d.won + d.lost;
+                const wr = closed > 0 ? Math.round((d.won / closed) * 100) + '%' : '—';
+                const avgD = d.daysCnt > 0 ? Math.round(d.daysSum / d.daysCnt) + 'd' : '—';
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-6 font-semibold text-navy-900">${escapeHtml(r)}</td>
+                        <td class="py-3 px-4 text-right text-slate-700">${d.total}</td>
+                        <td class="py-3 px-4 text-right text-emerald-700 font-semibold">${d.won}</td>
+                        <td class="py-3 px-4 text-right text-rose-600">${d.lost}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-navy-900">${wr}</td>
+                        <td class="py-3 px-4 text-right text-slate-600">${avgD}</td>
+                        <td class="py-3 px-6 text-right font-semibold text-emerald-700">${formatCurrency(d.wonRev)}</td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function toggleSort(key) {
@@ -2222,6 +2651,9 @@
         }
 
         function renderPipelineTable() {
+            const thAdv = document.getElementById('th-adviser-col');
+            if (thAdv) thAdv.classList.toggle('hidden', currentAdviser !== 'joint');
+
             const search = document.getElementById('search-input').value.toLowerCase().trim();
             const stageFilter = document.getElementById('filter-stage').value;
             const sourceFilter = document.getElementById('filter-source').value;
@@ -2341,8 +2773,12 @@
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 transition-colors';
+                const advCell = currentAdviser === 'joint'
+                    ? `<td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800">${escapeHtml(p._adviserName || 'Sam')}</span></td>`
+                    : '';
                 tr.innerHTML = `
                     <td class="py-3 px-4 font-semibold text-navy-900 sticky left-0 bg-white z-10 border-r border-slate-200">${isViewOnly ? escapeHtml(p.client) : `<button type="button" onclick="openProspectModal('${p.id}')" class="text-left hover:text-amber-600 hover:underline transition-colors cursor-pointer">${escapeHtml(p.client)}</button>`}</td>
+                    ${advCell}
                     <td class="py-3 px-3">${clientTypeBadge}</td>
                     <td class="py-3 px-3">${dhmBadge}</td>
                     <td class="py-3 px-3 text-slate-700">${escapeHtml(p.source)}</td>
@@ -2416,6 +2852,7 @@
                             return `
                                 <div ${isViewOnly ? '' : 'draggable="true"'} ondragstart="event.dataTransfer.setData('text/plain', '${p.id}')" onclick="${isViewOnly ? '' : `openProspectModal('${p.id}')`}" class="bg-white p-3 rounded-lg border border-slate-200 shadow-xs hover:border-amber-400 transition-colors ${isViewOnly ? '' : 'cursor-grab active:cursor-grabbing'}">
                                     <div class="font-semibold text-xs text-navy-900 truncate">${escapeHtml(p.client)}</div>
+                                    ${currentAdviser === 'joint' ? `<div class="mt-1"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800">${escapeHtml(p._adviserName || 'Sam')}</span></div>` : ''}
                                     <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1">
                                         <span>${escapeHtml(p.referrer || 'Unassigned')}</span>
                                         <span class="font-semibold text-navy-900">${formatCurrency(p.ongoing)}</span>
@@ -2763,7 +3200,8 @@
 
             if (currentUser && db) {
                 try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lostClients', item.id), item);
+                    const targetAdv = existing?._adviserId || (currentAdviser === 'joint' ? 'sam' : currentAdviser);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', getProspectsColName(targetAdv), item.id), item);
                 } catch (e) {
                     console.error('Error saving lost client:', e);
                     showToast('Error saving to cloud');
@@ -2789,7 +3227,7 @@
                 lostClients = lostClients.filter(c => c.id !== id);
                 if (currentUser && db) {
                     try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lostClients', id));
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', getLostClientsColName(), id));
                     } catch (e) {
                         console.error('Error deleting lost client:', e);
                     }
@@ -2814,6 +3252,7 @@
             const kanbanView = document.getElementById('view-kanban');
             const forecastView = document.getElementById('view-forecast');
             const referralView = document.getElementById('view-referral');
+            const analyticsView = document.getElementById('view-analytics');
             const remView = document.getElementById('view-rem');
             const lostView = document.getElementById('view-lost');
 
@@ -2821,14 +3260,15 @@
             const btnKanban = document.getElementById('tab-btn-kanban');
             const btnForecast = document.getElementById('tab-btn-forecast');
             const btnReferral = document.getElementById('tab-btn-referral');
+            const btnAnalytics = document.getElementById('tab-btn-analytics');
             const btnRem = document.getElementById('tab-btn-rem');
             const btnLost = document.getElementById('tab-btn-lost');
 
             const activeClass = 'px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-white text-navy-900 shadow-sm transition-all cursor-pointer';
             const inactiveClass = 'px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-navy-900 transition-all cursor-pointer';
 
-            [pipelineView, kanbanView, forecastView, referralView, remView, lostView].forEach(v => v && v.classList.add('hidden'));
-            [btnPipeline, btnKanban, btnForecast, btnReferral, btnRem, btnLost].forEach(b => { if (b) b.className = inactiveClass; });
+            [pipelineView, kanbanView, forecastView, referralView, analyticsView, remView, lostView].forEach(v => v && v.classList.add('hidden'));
+            [btnPipeline, btnKanban, btnForecast, btnReferral, btnAnalytics, btnRem, btnLost].forEach(b => { if (b) b.className = inactiveClass; });
 
             if (tab === 'pipeline') {
                 pipelineView.classList.remove('hidden');
@@ -2842,6 +3282,9 @@
             } else if (tab === 'referral') {
                 referralView.classList.remove('hidden');
                 btnReferral.className = activeClass;
+            } else if (tab === 'analytics') {
+                analyticsView.classList.remove('hidden');
+                btnAnalytics.className = activeClass;
             } else if (tab === 'rem') {
                 remView.classList.remove('hidden');
                 btnRem.className = activeClass;
@@ -2858,14 +3301,15 @@
             pendingConfirmAction = async () => {
                 prospects = getSampleData();
                 if (currentUser && db) {
-                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'prospects');
+                    const colName = getProspectsColName();
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', colName);
                     const snap = await getDocs(colRef);
                     for (const d of snap.docs) {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prospects', d.id));
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, d.id));
                     }
                     const samples = getSampleData();
                     for (const item of samples) {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prospects', item.id), item);
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, item.id), item);
                     }
                 } else {
                     saveLocalFallback();
@@ -3632,7 +4076,8 @@
 
             if (currentUser && db) {
                 try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prospects', item.id), item);
+                    const targetAdv = existing?._adviserId || (currentAdviser === 'joint' ? 'sam' : currentAdviser);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', getProspectsColName(targetAdv), item.id), item);
                 } catch (e) {
                     console.error('Error saving prospect:', e);
                     showToast('Error saving to cloud');
@@ -3671,7 +4116,8 @@
 
             if (currentUser && db) {
                 try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prospects', p.id), p);
+                    const targetAdv = p._adviserId || (currentAdviser === 'joint' ? 'sam' : currentAdviser);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', getProspectsColName(targetAdv), p.id), p);
                 } catch (e) {
                     console.error('Error updating stage:', e);
                 }
@@ -3708,7 +4154,7 @@
 
             if (currentUser && db) {
                 try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prospects', p.id), p);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', getProspectsColName(), p.id), p);
                 } catch (e) {
                     console.error('Error updating stage:', e);
                 }
@@ -3733,10 +4179,11 @@
             document.getElementById('confirm-title').textContent = 'Delete Prospect';
             document.getElementById('confirm-message').textContent = `Are you sure you want to delete "${p.client}"?`;
             pendingConfirmAction = async () => {
+                const targetAdv = p._adviserId || (currentAdviser === 'joint' ? 'sam' : currentAdviser);
                 prospects = prospects.filter(item => item.id !== id);
                 if (currentUser && db) {
                     try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'prospects', id));
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', getProspectsColName(targetAdv), id));
                     } catch (e) {
                         console.error('Error deleting prospect:', e);
                     }
@@ -4049,7 +4496,155 @@
             init();
         };
 
+        async function openJointReportsModal() {
+            const modal = document.getElementById('reports-modal');
+            const controls = document.getElementById('reports-modal-controls');
+            const area = document.getElementById('report-content-area');
+            if (!modal || !area) return;
+
+            if (controls) controls.classList.add('hidden');
+            modal.classList.remove('hidden');
+            area.innerHTML = '<div class="py-12 text-center text-slate-500 font-medium">Loading combined adviser data...</div>';
+
+            const adviserDatasets = [];
+            for (const adv of advisers) {
+                let list = [];
+                const colName = adv.id === 'sam' ? 'prospects' : `prospects_${adv.id}`;
+                if (currentUser && db) {
+                    try {
+                        const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', colName));
+                        list = snap.docs.map(d => d.data());
+                    } catch (e) {
+                        console.error('Error loading joint data for', adv.name, e);
+                    }
+                } else {
+                    try {
+                        const lKey = adv.id === 'sam' ? STORAGE_KEY : `${STORAGE_KEY}_${adv.id}`;
+                        list = JSON.parse(localStorage.getItem(lKey) || '[]');
+                    } catch (e) {}
+                }
+                adviserDatasets.push({ adviser: adv, list });
+            }
+
+            const calcStats = (list) => {
+                let activeCount = 0, unweighted = 0, weighted = 0, upfront = 0, won = 0, fum = 0, rotting = 0;
+                list.forEach(p => {
+                    const st = getStageInfo(p.stage);
+                    const ong = Number(p.ongoing) || 0;
+                    const upf = Number(p.upfront) || 0;
+                    const f = Number(p.fum) || 0;
+                    if (st.active) {
+                        activeCount++;
+                        unweighted += ong;
+                        weighted += ong * st.prob;
+                        upfront += upf;
+                        fum += f;
+                        if (calcDaysSince(p.lastContact) > 14) rotting++;
+                    } else if (p.stage === '7. Won - Onboarding') {
+                        won += ong;
+                        fum += f;
+                    }
+                });
+                return { activeCount, unweighted, weighted, upfront, won, fum, rotting };
+            };
+
+            const rows = adviserDatasets.map(d => ({ adviser: d.adviser, stats: calcStats(d.list) }));
+            const combined = rows.reduce((acc, r) => ({
+                activeCount: acc.activeCount + r.stats.activeCount,
+                unweighted: acc.unweighted + r.stats.unweighted,
+                weighted: acc.weighted + r.stats.weighted,
+                upfront: acc.upfront + r.stats.upfront,
+                won: acc.won + r.stats.won,
+                fum: acc.fum + r.stats.fum,
+                rotting: acc.rotting + r.stats.rotting
+            }), { activeCount: 0, unweighted: 0, weighted: 0, upfront: 0, won: 0, fum: 0, rotting: 0 });
+
+            area.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                        <div>
+                            <h4 class="text-lg font-bold text-navy-900">Joint Advisers Executive Report</h4>
+                            <p class="text-xs text-slate-500">Combined Pipeline Performance — All Advisers (Generated ${formatDateAU(daysAgoStr(0))})</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                            <div class="text-xs font-semibold text-slate-500 uppercase">Combined Active Pipeline</div>
+                            <div class="text-xl font-bold text-navy-900 mt-1">${formatCurrency(combined.unweighted)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${combined.activeCount} active deals</div>
+                        </div>
+                        <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+                            <div class="text-xs font-semibold text-blue-700 uppercase">Combined Weighted</div>
+                            <div class="text-xl font-bold text-blue-800 mt-1">${formatCurrency(combined.weighted)}</div>
+                            <div class="text-xs text-blue-600 mt-0.5">Probability-adjusted</div>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+                            <div class="text-xs font-semibold text-emerald-700 uppercase">Combined Won Ongoing</div>
+                            <div class="text-xl font-bold text-emerald-800 mt-1">${formatCurrency(combined.won)}</div>
+                            <div class="text-xs text-emerald-600 mt-0.5">Stage 7: Won</div>
+                        </div>
+                        <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+                            <div class="text-xs font-semibold text-amber-800 uppercase">Combined FUM</div>
+                            <div class="text-xl font-bold text-amber-900 mt-1">${formatCurrency(combined.fum)}</div>
+                            <div class="text-xs text-amber-700 mt-0.5">Active + Won FUM</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                        <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 font-bold text-navy-900 text-sm">Adviser Breakdown</div>
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                    <th class="py-3 px-4">Adviser</th>
+                                    <th class="py-3 px-4 text-right">Active Deals</th>
+                                    <th class="py-3 px-4 text-right">Rotting (&gt;14d)</th>
+                                    <th class="py-3 px-4 text-right">Active Ongoing ($)</th>
+                                    <th class="py-3 px-4 text-right">Weighted ($)</th>
+                                    <th class="py-3 px-4 text-right">Won Ongoing ($)</th>
+                                    <th class="py-3 px-4 text-right">Total FUM ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${rows.map(r => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="py-3 px-4 font-semibold text-navy-900">${escapeHtml(r.adviser.name)}</td>
+                                        <td class="py-3 px-4 text-right">${r.stats.activeCount}</td>
+                                        <td class="py-3 px-4 text-right text-rose-600 font-medium">${r.stats.rotting}</td>
+                                        <td class="py-3 px-4 text-right">${formatCurrency(r.stats.unweighted)}</td>
+                                        <td class="py-3 px-4 text-right text-blue-700 font-medium">${formatCurrency(r.stats.weighted)}</td>
+                                        <td class="py-3 px-4 text-right text-emerald-700 font-semibold">${formatCurrency(r.stats.won)}</td>
+                                        <td class="py-3 px-4 text-right">${formatCurrency(r.stats.fum)}</td>
+                                    </tr>
+                                `).join('')}
+                                <tr class="bg-slate-100 font-bold border-t-2 border-slate-300">
+                                    <td class="py-3 px-4 text-navy-900">Combined Total</td>
+                                    <td class="py-3 px-4 text-right">${combined.activeCount}</td>
+                                    <td class="py-3 px-4 text-right text-rose-700">${combined.rotting}</td>
+                                    <td class="py-3 px-4 text-right">${formatCurrency(combined.unweighted)}</td>
+                                    <td class="py-3 px-4 text-right text-blue-800">${formatCurrency(combined.weighted)}</td>
+                                    <td class="py-3 px-4 text-right text-emerald-800">${formatCurrency(combined.won)}</td>
+                                    <td class="py-3 px-4 text-right">${formatCurrency(combined.fum)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
         Object.assign(window, {
+            switchAdviser,
+            openManageAdvisersModal,
+            closeManageAdvisersModal,
+            addAdviser,
+            removeAdviser,
+            openJointReportsModal,
+            openReportsModal,
+            closeReportsModal,
+            printCurrentReport,
+            selectReportType,
+            renderCurrentReport,
             openFeeCalculatorModal,
             closeFeeCalculatorModal,
             exportToCSV,
@@ -4084,6 +4679,237 @@
             applyCalculatedFumFee,
             autoFillAccountantEmail
         });
+
+        let currentReportType = 'accountant';
+
+        function openReportsModal() {
+            const modal = document.getElementById('reports-modal');
+            const controls = document.getElementById('reports-modal-controls');
+            if (controls) controls.classList.remove('hidden');
+            if (modal) modal.classList.remove('hidden');
+
+            const accSelect = document.getElementById('rep-accountant-select');
+            if (accSelect) {
+                const referrers = [...new Set(prospects.map(p => (p.referrer || '').trim()).filter(Boolean))].sort();
+                accSelect.innerHTML = '<option value="ALL">All Accountants</option>' +
+                    referrers.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+            }
+            selectReportType(currentReportType);
+        }
+
+        function closeReportsModal() {
+            document.getElementById('reports-modal')?.classList.add('hidden');
+        }
+
+        function printCurrentReport() {
+            window.print();
+        }
+
+        function selectReportType(type) {
+            currentReportType = type;
+            const types = ['accountant', 'partners', 'actions', 'forecast', 'mqg'];
+            types.forEach(t => {
+                const btn = document.getElementById(`rep-tab-${t}`);
+                if (!btn) return;
+                if (t === type) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-white transition-colors cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:text-navy-900 transition-colors cursor-pointer';
+                }
+            });
+            const accWrap = document.getElementById('rep-accountant-filter-wrap');
+            if (accWrap) {
+                accWrap.classList.toggle('hidden', type !== 'accountant');
+            }
+            renderCurrentReport();
+        }
+
+        function renderCurrentReport() {
+            const area = document.getElementById('report-content-area');
+            if (!area) return;
+
+            if (currentReportType === 'accountant') {
+                const acc = document.getElementById('rep-accountant-select')?.value || 'ALL';
+                const filtered = prospects.filter(p => acc === 'ALL' || (p.referrer || '').trim() === acc);
+                const isJoint = currentAdviser === 'joint';
+                area.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="border-b border-slate-200 pb-3">
+                            <h4 class="text-lg font-bold text-navy-900">Accountant Catch-Up Report${acc !== 'ALL' ? ` — ${escapeHtml(acc)}` : ''}${isJoint ? ' (All Advisers)' : ''}</h4>
+                            <p class="text-xs text-slate-500">Generated ${formatDateAU(daysAgoStr(0))} (${filtered.length} clients)</p>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                    <th class="py-2.5 px-3">Client</th>
+                                    ${isJoint ? '<th class="py-2.5 px-3">Adviser</th>' : ''}
+                                    <th class="py-2.5 px-3">Referrer</th>
+                                    <th class="py-2.5 px-3">Stage</th>
+                                    <th class="py-2.5 px-3 text-right">FUM ($)</th>
+                                    <th class="py-2.5 px-3 text-right">Ongoing ($)</th>
+                                    <th class="py-2.5 px-3">Next Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${filtered.map(p => `
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-semibold text-navy-900">${escapeHtml(p.client)}</td>
+                                        ${isJoint ? `<td class="py-2.5 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800">${escapeHtml(p._adviserName || 'Sam')}</span></td>` : ''}
+                                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.referrer || '—')}</td>
+                                        <td class="py-2.5 px-3">${escapeHtml(p.stage)}</td>
+                                        <td class="py-2.5 px-3 text-right">${formatCurrency(p.fum)}</td>
+                                        <td class="py-2.5 px-3 text-right font-medium">${formatCurrency(p.ongoing)}</td>
+                                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.nextAction || '—')}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (currentReportType === 'partners') {
+                const byAcc = {};
+                prospects.forEach(p => {
+                    const name = (p.referrer || '').trim() || 'Unassigned';
+                    if (!byAcc[name]) byAcc[name] = { count: 0, active: 0, won: 0, fum: 0 };
+                    byAcc[name].count++;
+                    byAcc[name].fum += Number(p.fum) || 0;
+                    if (getStageInfo(p.stage).active) byAcc[name].active += Number(p.ongoing) || 0;
+                    else if (p.stage === '7. Won - Onboarding') byAcc[name].won += Number(p.ongoing) || 0;
+                });
+                const names = Object.keys(byAcc).sort((a, b) => (byAcc[b].active + byAcc[b].won) - (byAcc[a].active + byAcc[a].won));
+                area.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="border-b border-slate-200 pb-3">
+                            <h4 class="text-lg font-bold text-navy-900">All-Partners Summary</h4>
+                            <p class="text-xs text-slate-500">Generated ${formatDateAU(daysAgoStr(0))}</p>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                    <th class="py-2.5 px-3">Partner / Referrer</th>
+                                    <th class="py-2.5 px-3 text-right">Referrals</th>
+                                    <th class="py-2.5 px-3 text-right">Total FUM ($)</th>
+                                    <th class="py-2.5 px-3 text-right">Active Ongoing ($)</th>
+                                    <th class="py-2.5 px-3 text-right">Won Ongoing ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${names.map(n => `
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-semibold text-navy-900">${escapeHtml(n)}</td>
+                                        <td class="py-2.5 px-3 text-right">${byAcc[n].count}</td>
+                                        <td class="py-2.5 px-3 text-right">${formatCurrency(byAcc[n].fum)}</td>
+                                        <td class="py-2.5 px-3 text-right text-blue-700">${formatCurrency(byAcc[n].active)}</td>
+                                        <td class="py-2.5 px-3 text-right text-emerald-700 font-semibold">${formatCurrency(byAcc[n].won)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (currentReportType === 'actions') {
+                const active = prospects.filter(p => getStageInfo(p.stage).active);
+                const rotting = active.filter(p => calcDaysSince(p.lastContact) > 14);
+                const isJoint = currentAdviser === 'joint';
+                area.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="border-b border-slate-200 pb-3">
+                            <h4 class="text-lg font-bold text-navy-900">Weekly Action &amp; Bottlenecks${isJoint ? ' (All Advisers)' : ''}</h4>
+                            <p class="text-xs text-slate-500">${rotting.length} rotting deals (&gt;14 days since contact) out of ${active.length} active</p>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                    <th class="py-2.5 px-3">Client</th>
+                                    ${isJoint ? '<th class="py-2.5 px-3">Adviser</th>' : ''}
+                                    <th class="py-2.5 px-3">Stage</th>
+                                    <th class="py-2.5 px-3 text-center">Days Since</th>
+                                    <th class="py-2.5 px-3">Next Action</th>
+                                    <th class="py-2.5 px-3">Next Due</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${active.map(p => `
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-semibold text-navy-900">${escapeHtml(p.client)}</td>
+                                        ${isJoint ? `<td class="py-2.5 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800">${escapeHtml(p._adviserName || 'Sam')}</span></td>` : ''}
+                                        <td class="py-2.5 px-3">${escapeHtml(p.stage)}</td>
+                                        <td class="py-2.5 px-3 text-center font-semibold ${calcDaysSince(p.lastContact) > 14 ? 'text-rose-600' : 'text-slate-600'}">${calcDaysSince(p.lastContact)}d</td>
+                                        <td class="py-2.5 px-3">${escapeHtml(p.nextAction || '—')}</td>
+                                        <td class="py-2.5 px-3">${formatDateAU(p.nextDue)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (currentReportType === 'forecast') {
+                let unweighted = 0, weighted = 0, won = 0;
+                prospects.forEach(p => {
+                    const st = getStageInfo(p.stage);
+                    const ong = Number(p.ongoing) || 0;
+                    if (st.active) { unweighted += ong; weighted += ong * st.prob; }
+                    else if (p.stage === '7. Won - Onboarding') won += ong;
+                });
+                area.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="border-b border-slate-200 pb-3">
+                            <h4 class="text-lg font-bold text-navy-900">Revenue &amp; REM Forecast</h4>
+                            <p class="text-xs text-slate-500">Generated ${formatDateAU(daysAgoStr(0))}</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-semibold text-slate-500 uppercase">Active Ongoing</div>
+                                <div class="text-xl font-bold text-navy-900 mt-1">${formatCurrency(unweighted)}</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                                <div class="text-xs font-semibold text-blue-700 uppercase">Weighted Ongoing</div>
+                                <div class="text-xl font-bold text-blue-800 mt-1">${formatCurrency(weighted)}</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <div class="text-xs font-semibold text-emerald-700 uppercase">Won Ongoing</div>
+                                <div class="text-xl font-bold text-emerald-800 mt-1">${formatCurrency(won)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentReportType === 'mqg') {
+                const mqg = prospects.filter(p => p.clientType === 'MQG');
+                const isJoint = currentAdviser === 'joint';
+                area.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="border-b border-slate-200 pb-3">
+                            <h4 class="text-lg font-bold text-navy-900">MQG Bank Accounts${isJoint ? ' (All Advisers)' : ''}</h4>
+                            <p class="text-xs text-slate-500">${mqg.length} Macquarie Bank Account items</p>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                    <th class="py-2.5 px-3">Entity</th>
+                                    ${isJoint ? '<th class="py-2.5 px-3">Adviser</th>' : ''}
+                                    <th class="py-2.5 px-3">Accountant</th>
+                                    <th class="py-2.5 px-3">Stage</th>
+                                    <th class="py-2.5 px-3">Ref. Date</th>
+                                    <th class="py-2.5 px-3">Notes / Waiting On</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${mqg.length ? mqg.map(p => `
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-semibold text-navy-900">${escapeHtml(p.client)}</td>
+                                        ${isJoint ? `<td class="py-2.5 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800">${escapeHtml(p._adviserName || 'Sam')}</span></td>` : ''}
+                                        <td class="py-2.5 px-3">${escapeHtml(p.referrer || '—')}</td>
+                                        <td class="py-2.5 px-3">${escapeHtml(p.stage)}</td>
+                                        <td class="py-2.5 px-3">${formatDateAU(p.referralDate)}</td>
+                                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.nextAction || p.notes || '—')}</td>
+                                    </tr>
+                                `).join('') : `<tr><td colspan="${isJoint ? 6 : 5}" class="py-6 text-center text-slate-500">No MQG Bank Account items recorded.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
     </script>
 </body>
 </html>
